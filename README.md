@@ -1,73 +1,115 @@
-# Vegetarian Restaurant AI Management Agent (LangGraph + LangChain + Groq)
+# Restaurant AI Agent - Frontend + FastAPI Backend
 
-An AI agent built with **LangGraph**, **LangChain**, and **Groq (Qwen/Llama)** for managing a vegetarian restaurant system.
+This is a complete restaurant AI management system with a FastAPI backend and React frontend that can be deployed to Vercel.
 
-## 🌟 Features & Decision Graph Rules
+## 🚀 Quick Start
 
-The agent follows a deterministic decision flow:
-1. **Query & Order Validation**:
-   - If a valid order is received, the decision function calls the `take_order` tool.
-   - If an invalid query/order occurs **3 times**, the LangGraph ends.
-2. **Order Placement (`take_order` tool)**:
-   - Validates menu items, availability, and stock.
-   - If `take_order` fails (e.g. out of stock), it retries up to **3 times** before ending the graph.
-   - On success, it calls the `cook` tool.
-3. **Kitchen Cooking (`cook` tool)**:
-   - If the `cook` tool fails, the LLM informs the customer that an inconvenience happened in the kitchen and re-asks to order.
-   - On success, it calls the `serve` tool.
-4. **Food Service (`serve` tool)**:
-   - If `serve` fails, it retries the `cook` tool up to **3 times**.
-   - If `serve` fails on the 3rd attempt, the graph ends after informing the user and apologizing for the inconvenience.
-   - If `serve` succeeds, the graph ends and the LLM asks if the customer wants to order something else.
+### 1. Install Dependencies
 
----
+```bash
+cd restaurant
+pip install -r requirements.txt
+```
 
-## 📁 Project Structure
+### 2. Set Up Environment Variables
+
+Create a `.env` file in the restaurant directory:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+```
+
+### 3. Run the FastAPI Backend
+
+```bash
+cd fastapi_backend
+uvicorn main:app --reload --port 8000
+```
+
+### 4. Run the Frontend
+
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
+### 5. Access the Application
+
+Open your browser and go to:
+- Frontend: http://localhost:3000
+- Health Check: http://localhost:8000/health
+
+## 📱 Features
+
+- **AI-powered restaurant assistant** that takes natural language orders
+- **Vegetarian menu** with detailed descriptions and stock management
+- **Real-time order tracking** with itemized summary
+- **Responsive design** with glass-morphism UI elements
+- **Error handling** with retry mechanisms for all steps
+
+## 🌐 Deployment to Vercel
+
+This project is configured for deployment on Vercel with:
+
+1. **Frontend**: React app built with Vite (served from `/frontend`)
+2. **Backend**: FastAPI app (Python) running on port 8000
+3. **Environment**: Uses `GROQ_API_KEY` from Vercel environment variables
+
+### Deployment Steps:
+
+1. Push your code to a Git repository (GitHub, GitLab, etc.)
+2. Import the repository to Vercel
+3. Set the environment variable `GROQ_API_KEY` in Vercel settings
+4. Vercel will automatically:
+   - Install frontend dependencies
+   - Build the React app
+   - Run the Python backend
+   - Configure routes properly
+
+## 🧪 Testing
+
+To run the automated tests:
+
+```bash
+cd restaurant
+python test_agent.py
+```
+
+## 📂 Project Structure
 
 ```
 restaurant/
-├── .env                 # Environment variables (GROQ_API_KEY)
-├── menu.json            # Vegetarian menu (Appetizers, Main Course, Breads, Desserts, Beverages)
-├── requirements.txt     # Python dependencies
-├── state.py             # LangGraph state schema definition
-├── tools.py             # take_order, cook, and serve tools
-├── decision.py          # Decision nodes and flow routing
-├── agent.py             # LangGraph workflow, Groq LLM node, and interactive CLI
-└── test_agent.py        # Automated test suite covering all decision rules
+├── fastapi_backend/     # FastAPI backend
+│   └── main.py          # Main application
+├── frontend/            # React frontend
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── main.jsx
+│       └── components/
+│           ├── ui/
+│           │   ├── GlassPanel.jsx
+│           │   ├── ChatBubble.jsx
+│           │   ├── BtnPrimary.jsx
+│           │   ├── BtnSecondary.jsx
+│           │   ├── InputField.jsx
+│           │   ├── MenuGrid.jsx
+│           │   ├── OrderSummary.jsx
+│           │   └── EmptyState.jsx
+│       └── index.html
+├── vercel.json          # Vercel configuration
+└── README.md
 ```
 
----
+## 🛠️ Customization
 
-## 🛠️ Setup & Installation
+- **Menu**: Modify `menu.json` to add/remove items, categories, or prices
+- **Colors**: Customize in `tailwind.config.js`
+- **Routes**: Adjust in `vercel.json` for different deployment needs
+- **API Endpoints**: All API routes are under `/api/` in FastAPI
 
-1. **Environment Setup**:
-   Ensure `.env` contains your `GROQ_API_KEY`:
-   ```env
-   GROQ_API_KEY=your_groq_api_key
-   ```
+## 📞 Support
 
-2. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Run Interactive CLI**:
-   ```bash
-   python agent.py
-   ```
-
-4. **Run Test Suite**:
-   ```bash
-   python test_agent.py
-   ```
-
----
-
-## 💬 System Prompt Schema
-
-The LLM is invoked with JSON inputs formatted per the system prompt schema:
-`{"take_order": "true/false", "cook": "true/false", "serve": "true/false"}`
-
-- Negative `take_order` input: `"This item is not available for now for the quantity you've asked for. Please lower the quantity or order something else :)"`
-- Negative `cook` input: `"Some error occured while cooking this please contact the staff."`
-- Fallback / Invalid input: `"This query is invalid, please write a valid query."`
+For questions or support, please contact the project maintainer.

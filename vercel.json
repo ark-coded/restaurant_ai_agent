@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "name": "restaurant-ai-agent",
+  "framework": null,
+  "builds": [
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist",
+        "installCommand": "cd frontend && npm install",
+        "buildCommand": "cd frontend && npm run build"
+      }
+    },
+    {
+      "src": "fastapi_backend/main.py",
+      "use": "@vercel/python",
+      "config": {
+        "runtime": "python3.11",
+        "maxLambdaSize": "50mb"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/query",
+      "methods": ["POST"],
+      "dest": "fastapi_backend/main.py"
+    },
+    {
+      "src": "/api/menu",
+      "methods": ["GET"],
+      "dest": "fastapi_backend/main.py"
+    },
+    {
+      "src": "/api/menu/display",
+      "methods": ["GET"],
+      "dest": "fastapi_backend/main.py"
+    },
+    {
+      "src": "/api/reset",
+      "methods": ["POST"],
+      "dest": "fastapi_backend/main.py"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "fastapi_backend/main.py"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/index.html"
+    }
+  ],
+  "env": {
+    "GROQ_API_KEY": "@groq_api_key"
+  }
+}

@@ -3,11 +3,14 @@ from typing import Dict, List, Any, Optional
 from state import RestaurantState
 import difflib
 import re
+import os
 
 
 def load_menu() -> Dict[str, List[Dict[str, Any]]]:
     """Load menu from JSON file"""
-    with open("menu.json", "r") as f:
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    menu_path = os.path.join(current_dir, "menu.json")
+    with open(menu_path, "r") as f:
         return json.load(f)
 
 
